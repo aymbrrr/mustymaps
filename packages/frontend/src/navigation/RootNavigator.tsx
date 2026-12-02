@@ -15,7 +15,6 @@ import { IntroScreen } from '../screens/auth/IntroScreen';
 import { SignInScreen } from '../screens/auth/SignInScreen';
 import { SignUpScreen } from '../screens/auth/SignUpScreen';
 import { FeedScreen } from '../screens/feed/FeedScreen';
-import { LeaderboardScreen } from '../screens/leaderboard/LeaderboardScreen';
 import { LocationDetailScreen } from '../screens/location/LocationDetailScreen';
 import { MapScreen } from '../screens/map/MapScreen';
 import { ProfileScreen } from '../screens/profile/ProfileScreen';
@@ -67,7 +66,6 @@ function TabNavigator() {
     >
       <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Map" component={MapScreen} />
-      <Tab.Screen name="Leaderboard" component={LeaderboardScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

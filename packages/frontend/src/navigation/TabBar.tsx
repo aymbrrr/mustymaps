@@ -1,9 +1,12 @@
 /**
- * Five-slot tab bar: feed · map · rate FAB · ranks · you.
+ * Four-slot tab bar: feed · map · rate FAB · you.
  *
  * The centre slot is not a tab — it pushes Rate a Spot for whichever spot is
  * currently selected or was last viewed, which is why the bar is custom rather
  * than configured through the navigator.
+ *
+ * "ranks" is deliberately absent: the leaderboard still runs on fixtures, so it
+ * is unregistered in RootNavigator until it reads from a real view.
  */
 import React from 'react';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -14,7 +17,6 @@ import {
   MapTabIcon,
   PersonTabIcon,
   PlusIcon,
-  TrophyTabIcon,
 } from '../components/Icons';
 import { Text } from '../components/ui/Text';
 import { colors, PRESS_SCALE_CONTROL, shadows, spacing, type } from '../theme/tokens';
@@ -23,7 +25,6 @@ import { TabParamList } from './types';
 const TAB_META: { name: keyof TabParamList; label: string; Icon: React.FC<IconProps> }[] = [
   { name: 'Feed', label: 'feed', Icon: FeedTabIcon },
   { name: 'Map', label: 'map', Icon: MapTabIcon },
-  { name: 'Leaderboard', label: 'ranks', Icon: TrophyTabIcon },
   { name: 'Profile', label: 'you', Icon: PersonTabIcon },
 ];
 
@@ -48,10 +49,13 @@ export function TabBar({ state, navigation, onRatePress }: BottomTabBarProps & {
     );
   };
 
+  // Grouping either side of the FAB keeps it centred with an odd number of tabs.
   return (
     <View style={styles.bar}>
-      {slot(TAB_META[0])}
-      {slot(TAB_META[1])}
+      <View style={styles.group}>
+        {slot(TAB_META[0])}
+        {slot(TAB_META[1])}
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="rate a spot"
@@ -64,8 +68,7 @@ export function TabBar({ state, navigation, onRatePress }: BottomTabBarProps & {
       >
         <PlusIcon />
       </Pressable>
-      {slot(TAB_META[2])}
-      {slot(TAB_META[3])}
+      <View style={styles.group}>{slot(TAB_META[2])}</View>
     </View>
   );
 }
@@ -86,6 +89,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.hairline,
   },
+  group: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-around' },
   slot: { width: 62, alignItems: 'center', gap: 4 },
   fab: {
     width: 62,
