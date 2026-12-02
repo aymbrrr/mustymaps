@@ -1,26 +1,23 @@
 /**
- * The Musty mascot slot.
+ * The Musty mascot — intro, map header, feed header and share card.
  *
- * The mascot artwork is not part of the design handoff. Drop a transparent
- * PNG/SVG at `assets/musty.png` and set MUSTY_SOURCE to `require` it; every
- * surface that shows Musty (intro, map header, feed header, share card) picks it
- * up. Until then this renders the same placeholder the prototype used.
+ * The artwork is pre-framed so the head inscribes the circle this clips to and
+ * the scarf bleeds off the bottom edge, so it fills the frame rather than being
+ * letterboxed inside it.
  */
 import React from 'react';
-import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
-import { colors, fonts } from '../theme/tokens';
-import { Text } from './ui/Text';
+import { Image, StyleSheet, View } from 'react-native';
+import { colors } from '../theme/tokens';
 
-const MUSTY_SOURCE: ImageSourcePropType | null = null;
+const MUSTY_SOURCE = require('../../assets/musty.png');
 
 interface MustyAvatarProps {
   size: number;
   /** Intro screen frames the mascot in a 6pt green ring. */
   ring?: boolean;
-  placeholder?: string;
 }
 
-export function MustyAvatar({ size, ring = false, placeholder }: MustyAvatarProps) {
+export function MustyAvatar({ size, ring = false }: MustyAvatarProps) {
   const inner = ring ? size - 12 : size;
   return (
     <View
@@ -30,11 +27,7 @@ export function MustyAvatar({ size, ring = false, placeholder }: MustyAvatarProp
         ring ? styles.ring : null,
       ]}
     >
-      {MUSTY_SOURCE ? (
-        <Image source={MUSTY_SOURCE} style={{ width: inner, height: inner }} resizeMode="contain" />
-      ) : placeholder ? (
-        <Text style={styles.placeholder}>{placeholder}</Text>
-      ) : null}
+      <Image source={MUSTY_SOURCE} style={{ width: inner, height: inner }} resizeMode="cover" />
     </View>
   );
 }
@@ -47,5 +40,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ring: { borderWidth: 6, borderColor: colors.polyGreen },
-  placeholder: { fontFamily: fonts.medium, fontSize: 13, color: colors.polyGreen },
 });

@@ -72,14 +72,7 @@ export function LocationDetailScreen({ navigation, route }: Props) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <SpotPhoto
-          uri={spot.photos[0]}
-          stripe={12}
-          label={`[ photo · ${spot.name} ]`}
-          labelSize={12}
-          plate
-          style={styles.hero}
-        >
+        <SpotPhoto uri={spot.photos[0]} style={styles.hero}>
           <CircleButton
             size={44}
             accessibilityLabel="back"

@@ -92,7 +92,7 @@ export function FeedScreen({ navigation }: TabScreenProps<'Feed'>) {
       >
         {trending.map((spot, index) => (
           <PressableCard key={spot.id} onPress={() => openSpot(spot)} style={styles.trendingCard}>
-            <SpotPhoto uri={spot.photos[0]} stripe={10} label="[ photo ]" style={styles.trendingPhoto}>
+            <SpotPhoto uri={spot.photos[0]} style={styles.trendingPhoto}>
               <View style={styles.trendingLive}>
                 <LivePill occupancy={occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex)} />
               </View>

@@ -25,7 +25,7 @@ export function IntroScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.mascot}>
-        <MustyAvatar size={250} ring placeholder="drop musty here" />
+        <MustyAvatar size={250} ring />
       </View>
 
       <View style={styles.footer}>

@@ -7,7 +7,7 @@ import { CircleButton, PressableCard } from '../../components/ui/Buttons';
 import { Card, Divider, SectionLabel, StatsCard } from '../../components/ui/Layout';
 import { Avatar, OutlineTag, ScorePill } from '../../components/ui/Pills';
 import { StarNumber } from '../../components/ui/Stars';
-import { StripedPhoto } from '../../components/ui/StripedPhoto';
+import { SpotPhoto } from '../../components/ui/SpotPhoto';
 import { Text } from '../../components/ui/Text';
 import { backend } from '../../data/backend';
 import { initialsOf } from '../../domain/rating';
@@ -127,7 +127,7 @@ export function PublicProfileScreen({ navigation, route }: Props) {
                 onPress={() => navigation.push('LocationDetail', { spotId: spot.spotId })}
                 style={styles.goToCard}
               >
-                <StripedPhoto stripe={9} label="[ photo ]" style={styles.goToPhoto} />
+                <SpotPhoto style={styles.goToPhoto} />
                 <View style={styles.goToBody}>
                   <Text style={styles.goToName}>{spot.spotName}</Text>
                   <StarNumber
