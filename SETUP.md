@@ -169,8 +169,10 @@ back to the striped placeholder, as does any path that 404s.
 From `packages/frontend`:
 
 ```bash
-npm run typecheck   # tsc --noEmit
-npm run lint        # eslint
+npm run typecheck     # tsc --noEmit
+npm run lint          # eslint
+npm test              # jest — TE7 suite in src/**/__tests__
+npm run test:vitest   # vitest — logic suite in tests/
 ```
 
 From the repo root:
@@ -178,6 +180,66 @@ From the repo root:
 ```bash
 npm run format      # prettier
 ```
+
+---
+
+## TestFlight Builds
+
+Builds run on EAS (Expo's cloud), so you do not need a local Xcode that can
+compile the project. Config lives in `packages/frontend/eas.json`. Run
+everything below from `packages/frontend`.
+
+### One-time setup
+
+```bash
+npx eas-cli login                 # Expo account
+npx eas-cli init                  # creates the EAS project, writes extra.eas.projectId
+```
+
+EAS builds from **git**, and `.env.local` is gitignored — so it is not uploaded.
+The Supabase values must be stored in EAS or the app will throw on launch
+(`src/lib/supabase.ts` fails loudly on an empty URL or key). Set them once per
+environment:
+
+```bash
+npx eas-cli env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL      --value "<url>"  --visibility plaintext
+npx eas-cli env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<key>"  --visibility plaintext
+```
+
+Repeat with `--environment preview` for internal builds. Take the values from
+your own `.env.local`. They are the public anon key, not the service role key —
+never upload a service-role key.
+
+### Build and submit
+
+```bash
+npx eas-cli build --platform ios --profile production
+npx eas-cli submit --platform ios --profile production
+```
+
+`submit` prompts for the Apple ID, team, and App Store Connect app ID the first
+time and remembers them. The App Store Connect app record must already exist
+with bundle ID `edu.calpoly.mustymaps`.
+
+`buildNumber` is **not** in `app.json` on purpose — `eas.json` sets
+`appVersionSource: "remote"`, so EAS tracks and increments it server-side. This
+avoids build-number merge conflicts when several of us edit `app.json`. Bump
+`expo.version` in `app.json` by hand for a user-visible version change.
+
+### Internal vs external testers
+
+Internal TestFlight (up to 100 people on the App Store Connect team) needs **no
+Apple review**. Start there. External testing needs Beta App Review, which will
+check at least these, none of which are done yet:
+
+- **In-app account deletion.** Required by Guideline 5.1.1(v) for any app with
+  sign-up. `SupabaseAuthGateway.deleteAccount()` currently throws; it needs an
+  edge function or security-definer RPC that deletes the caller's own account.
+- **A demo account in the review notes.** The DB trigger only allows
+  `@calpoly.edu` signups, so a reviewer cannot create an account (Guideline 2.1).
+- **A privacy policy URL** in App Store Connect.
+- **No visible placeholders.** The "search coming soon" buttons in `MapScreen`
+  and `FeedScreen` are the kind of thing reviewers flag.
 
 ---
 
