@@ -2,6 +2,7 @@
   "expo": {
     "name": "Musty's Map",
     "slug": "mustymaps",
+    "owner": "closetu",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -41,6 +42,11 @@
       ],
       "expo-font",
       "expo-image"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "0c3ab9f6-8be0-4749-a334-c208de2494ee"
+      }
+    }
   }
 }
