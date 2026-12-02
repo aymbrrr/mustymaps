@@ -108,7 +108,8 @@ export interface QuickRateDraft {
   busyLevel: BusyLevel | null;
 }
 
-export type LeaderboardMetric = 'ratings' | 'reviews' | 'spots' | 'streak';
+/** No streak: a day streak needs a window function over rating dates. */
+export type LeaderboardMetric = 'ratings' | 'reviews' | 'spots';
 export type LeaderboardScope = 'all' | 'week';
 
 export interface LeaderboardEntry {

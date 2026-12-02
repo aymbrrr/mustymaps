@@ -320,12 +320,4 @@ export const SEED_LEADERBOARD_VALUES = {
   ratings: [128, 91, 74, 66, 58, 51, 47, 44, 39, 33],
   reviews: [61, 40, 52, 22, 35, 18, 19, 27, 12, 15],
   spots: [34, 29, 31, 24, 27, 22, 21, 19, 18, 16],
-  streak: [42, 17, 23, 9, 12, 30, 14, 6, 11, 8],
-} as const;
-
-export const LEADERBOARD_META = {
-  ratings: { label: 'ratings', description: 'spots you’ve rated, all time', unit: 'ratings' },
-  reviews: { label: 'reviews', description: 'ratings with a written review', unit: 'reviews' },
-  spots: { label: 'spots', description: 'different places you’ve rated', unit: 'spots' },
-  streak: { label: 'streak', description: 'days in a row with a rating', unit: 'days' },
 } as const;

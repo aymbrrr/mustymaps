@@ -1,12 +1,9 @@
 /**
- * Four-slot tab bar: feed · map · rate FAB · you.
+ * Five-slot tab bar: feed · map · rate FAB · ranks · you.
  *
  * The centre slot is not a tab — it pushes Rate a Spot for whichever spot is
  * currently selected or was last viewed, which is why the bar is custom rather
  * than configured through the navigator.
- *
- * "ranks" is deliberately absent: the leaderboard still runs on fixtures, so it
- * is unregistered in RootNavigator until it reads from a real view.
  */
 import React from 'react';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
@@ -17,6 +14,7 @@ import {
   MapTabIcon,
   PersonTabIcon,
   PlusIcon,
+  TrophyTabIcon,
 } from '../components/Icons';
 import { Text } from '../components/ui/Text';
 import { colors, PRESS_SCALE_CONTROL, shadows, spacing, type } from '../theme/tokens';
@@ -25,6 +23,7 @@ import { TabParamList } from './types';
 const TAB_META: { name: keyof TabParamList; label: string; Icon: React.FC<IconProps> }[] = [
   { name: 'Feed', label: 'feed', Icon: FeedTabIcon },
   { name: 'Map', label: 'map', Icon: MapTabIcon },
+  { name: 'Leaderboard', label: 'ranks', Icon: TrophyTabIcon },
   { name: 'Profile', label: 'you', Icon: PersonTabIcon },
 ];
 
@@ -49,7 +48,7 @@ export function TabBar({ state, navigation, onRatePress }: BottomTabBarProps & {
     );
   };
 
-  // Grouping either side of the FAB keeps it centred with an odd number of tabs.
+  // Grouping either side of the FAB keeps it centred.
   return (
     <View style={styles.bar}>
       <View style={styles.group}>
@@ -68,7 +67,10 @@ export function TabBar({ state, navigation, onRatePress }: BottomTabBarProps & {
       >
         <PlusIcon />
       </Pressable>
-      <View style={styles.group}>{slot(TAB_META[2])}</View>
+      <View style={styles.group}>
+        {slot(TAB_META[2])}
+        {slot(TAB_META[3])}
+      </View>
     </View>
   );
 }

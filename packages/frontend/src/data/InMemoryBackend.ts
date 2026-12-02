@@ -31,8 +31,8 @@ import {
   SettingsRepository,
   SpotRepository,
 } from '../domain/ports';
+import { describeLeaderboard, LEADERBOARD_META } from '../domain/leaderboard';
 import {
-  LEADERBOARD_META,
   SEED_LEADERBOARD_PEOPLE,
   SEED_LEADERBOARD_VALUES,
   SEED_ME,
@@ -201,7 +201,7 @@ class InMemoryLeaderboardRepository implements LeaderboardRepository {
   constructor(private readonly store: Store) {}
 
   describe(metric: LeaderboardMetric, scope: LeaderboardScope): string {
-    return LEADERBOARD_META[metric].description + (scope === 'week' ? ' · this week' : '');
+    return describeLeaderboard(metric, scope);
   }
 
   async load(metric: LeaderboardMetric, scope: LeaderboardScope): Promise<Leaderboard> {

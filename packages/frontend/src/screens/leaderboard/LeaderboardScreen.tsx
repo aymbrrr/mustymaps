@@ -16,7 +16,6 @@ const METRICS: { label: string; value: LeaderboardMetric }[] = [
   { label: 'ratings', value: 'ratings' },
   { label: 'reviews', value: 'reviews' },
   { label: 'spots', value: 'spots' },
-  { label: 'streak', value: 'streak' },
 ];
 
 const SCOPES: { label: string; value: LeaderboardScope }[] = [
@@ -33,7 +32,11 @@ export function LeaderboardScreen({ navigation }: TabScreenProps<'Leaderboard'>)
   const [metric, setMetric] = useState<LeaderboardMetric>('ratings');
   const [scope, setScope] = useState<LeaderboardScope>('all');
 
-  const board = useAsync(() => backend().leaderboard.load(metric, scope), [metric, scope]);
+  const board = useAsync(
+    () => backend().leaderboard.load(metric, scope),
+    [metric, scope],
+    (error) => toast(error.message)
+  );
 
   const openEntry = (entry: LeaderboardEntry) => {
     if (entry.isMe) {
@@ -41,7 +44,7 @@ export function LeaderboardScreen({ navigation }: TabScreenProps<'Leaderboard'>)
       return;
     }
     if (!entry.userId) {
-      toast('profile preview only for jordan, priya & sam');
+      toast('that profile isn’t available.');
       return;
     }
     navigation.navigate('PublicProfile', { userId: entry.userId });
