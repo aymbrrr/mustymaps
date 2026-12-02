@@ -17,7 +17,6 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'SignIn'>;
 export function SignInScreen({ navigation }: Props) {
   const toast = useToast();
   const signIn = useSessionStore((state) => state.signIn);
-  const requestPasswordReset = useSessionStore((state) => state.requestPasswordReset);
   const isBusy = useSessionStore((state) => state.isBusy);
 
   const [email, setEmail] = useState('');
@@ -34,16 +33,6 @@ export function SignInScreen({ navigation }: Props) {
     }
     const failure = await signIn(validate.email(email), password);
     toast(failure ?? 'welcome back.');
-  };
-
-  const onForgot = async () => {
-    if (!emailOk) {
-      toast('enter your email first');
-      return;
-    }
-    const normalized = validate.email(email);
-    await requestPasswordReset(normalized);
-    toast(`reset link sent to ${normalized}`);
   };
 
   return (
@@ -98,10 +87,6 @@ export function SignInScreen({ navigation }: Props) {
         }
       />
 
-      <Text accessibilityRole="button" style={styles.forgot} onPress={onForgot}>
-        forgot password?
-      </Text>
-
       <PrimaryButton
         label="sign in →"
         onPress={onSignIn}
@@ -129,8 +114,7 @@ const styles = StyleSheet.create({
   period: { color: colors.serenityDeep },
   emailField: { marginTop: 40 },
   passwordField: { marginTop: 24 },
-  forgot: { alignSelf: 'flex-end', marginTop: 14, fontFamily: fonts.medium, fontSize: 15 },
-  submit: { marginTop: 26 },
+  submit: { marginTop: 32 },
   footer: { marginTop: 20, alignItems: 'center' },
   footerText: { fontSize: 15, color: colors.sealGrey },
   footerLink: { fontFamily: fonts.semibold, color: colors.polyGreen },

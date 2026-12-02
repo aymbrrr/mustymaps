@@ -267,13 +267,8 @@ describe('auth', () => {
     await expect(backend.auth.signUp('hailey@calpoly.edu', 'short')).rejects.toThrow('8+');
   });
 
-  it('asks a new sign-up to verify', async () => {
-    expect(await backend.auth.signUp('hailey@calpoly.edu', 'password1')).toEqual({ needsVerification: true });
-  });
-
-  it('rejects an incomplete verification code', async () => {
-    await expect(backend.auth.verifyCode('hailey@calpoly.edu', '123')).rejects.toThrow('6 digits');
-    await expect(backend.auth.verifyCode('hailey@calpoly.edu', '123456')).resolves.toBeUndefined();
+  it('signs a new sign-up straight in, with nothing to verify', async () => {
+    expect(await backend.auth.signUp('hailey@calpoly.edu', 'password1')).toEqual({ needsVerification: false });
   });
 });
 

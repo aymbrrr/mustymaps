@@ -4,9 +4,10 @@
  * Satisfies the same AuthGateway port as the in-memory scaffold, so swapping
  * it in is a composition change — no screen or store touches Supabase directly.
  *
- * Sign-up relies on a 6-digit email token to match the design's code screen.
- * That requires the project's "Confirm signup" email template to send
- * {{ .Token }} rather than the default {{ .ConfirmationURL }} magic link.
+ * Sign-up requires the project to auto-confirm. There is no email verification
+ * step: the built-in mailer only delivers to project team members and is capped
+ * at two messages an hour, so a code or confirmation link can never reach a
+ * student. Turning confirmation back on needs custom SMTP first.
  */
 import { AuthError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -26,9 +27,6 @@ function friendly(error: AuthError): Error {
   }
   if (message.includes('user already registered')) {
     return new Error('that email already has an account. try signing in.');
-  }
-  if (message.includes('token has expired') || message.includes('invalid token')) {
-    return new Error('that code expired. tap resend code.');
   }
   if (message.includes('for security purposes') || message.includes('rate limit')) {
     return new Error('slow down a sec, then try again.');
@@ -51,23 +49,8 @@ export class SupabaseAuthGateway implements AuthGateway {
   async signUp(email: string, password: string): Promise<{ needsVerification: boolean }> {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw friendly(error);
-    // A session here means the project auto-confirms, so there is no code to enter.
+    // No session means the project is still asking for email confirmation.
     return { needsVerification: data.session === null };
-  }
-
-  async verifyCode(email: string, code: string): Promise<void> {
-    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'signup' });
-    if (error) throw friendly(error);
-  }
-
-  async resendCode(email: string): Promise<void> {
-    const { error } = await supabase.auth.resend({ type: 'signup', email });
-    if (error) throw friendly(error);
-  }
-
-  async requestPasswordReset(email: string): Promise<void> {
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
-    if (error) throw friendly(error);
   }
 
   async signOut(): Promise<void> {

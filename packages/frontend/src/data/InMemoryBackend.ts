@@ -43,7 +43,6 @@ import {
 } from './fixtures';
 
 const CALPOLY_EMAIL = /@calpoly\.edu$/i;
-const VERIFICATION_CODE_LENGTH = 6;
 
 interface Store {
   spots: Spot[];
@@ -266,19 +265,7 @@ class InMemoryAuthGateway implements AuthGateway {
   async signUp(email: string, password: string): Promise<{ needsVerification: boolean }> {
     requireCalPolyEmail(email);
     if (password.length < 8) throw new Error('password needs 8+ characters');
-    return { needsVerification: true };
-  }
-
-  async verifyCode(_email: string, code: string): Promise<void> {
-    if (code.length !== VERIFICATION_CODE_LENGTH) throw new Error('enter all 6 digits.');
-  }
-
-  async resendCode(email: string): Promise<void> {
-    requireCalPolyEmail(email);
-  }
-
-  async requestPasswordReset(email: string): Promise<void> {
-    requireCalPolyEmail(email);
+    return { needsVerification: false };
   }
 
   async signOut(): Promise<void> {}

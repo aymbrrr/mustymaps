@@ -33,7 +33,6 @@ describe('initial state', () => {
     expect(store()).toMatchObject({
       status: 'signedOut',
       me: null,
-      pendingEmail: '',
       isBusy: false,
       isReady: false,
     });
@@ -74,11 +73,24 @@ describe('signIn', () => {
 });
 
 describe('signUp', () => {
-  it('moves to the code screen and remembers the email', async () => {
+  it('signs straight in, since the project auto-confirms', async () => {
     const failure = await store().signUp(EMAIL, PASSWORD);
 
     expect(failure).toBeNull();
-    expect(store()).toMatchObject({ status: 'awaitingCode', pendingEmail: EMAIL });
+    expect(store().status).toBe('signedIn');
+    expect(store().me).toMatchObject({ id: 'me' });
+  });
+
+  // There is no way to deliver a code, so confirmation being on is a dead end.
+  it('reports a project that still wants email confirmation', async () => {
+    const unconfirmed = createInMemoryBackend();
+    unconfirmed.auth.signUp = async () => ({ needsVerification: true });
+    configureBackend(unconfirmed);
+
+    const failure = await store().signUp(EMAIL, PASSWORD);
+
+    expect(failure).toMatch(/email confirmation/);
+    expect(store().status).toBe('signedOut');
   });
 
   it('reports a rejected email without changing status', async () => {
@@ -101,56 +113,12 @@ describe('signUp', () => {
   });
 });
 
-describe('verifyCode', () => {
-  beforeEach(async () => {
-    await store().signUp(EMAIL, PASSWORD);
-  });
-
-  it('signs in on a valid code', async () => {
-    const failure = await store().verifyCode('123456');
-
-    expect(failure).toBeNull();
-    expect(store().status).toBe('signedIn');
-  });
-
-  it('clears the pending email once signed in', async () => {
-    await store().verifyCode('123456');
-    expect(store().pendingEmail).toBe('');
-  });
-
-  // A wrong code must leave the user on the code screen, not bounce them back.
-  it('keeps the user awaiting a code on failure', async () => {
-    const failure = await store().verifyCode('123');
-
-    expect(failure).toMatch(/6 digits/);
-    expect(store()).toMatchObject({ status: 'awaitingCode', pendingEmail: EMAIL });
-  });
-});
-
-describe('resendCode', () => {
-  it('resends to the pending email without changing status', async () => {
-    await store().signUp(EMAIL, PASSWORD);
-    await expect(store().resendCode()).resolves.toBeUndefined();
-
-    expect(store()).toMatchObject({ status: 'awaitingCode', pendingEmail: EMAIL });
-  });
-});
-
-describe('editEmail', () => {
-  it('returns to the signed-out screens', async () => {
-    await store().signUp(EMAIL, PASSWORD);
-    store().editEmail();
-
-    expect(store().status).toBe('signedOut');
-  });
-});
-
 describe('signOut', () => {
   it('clears the session', async () => {
     await store().signIn(EMAIL, PASSWORD);
     await store().signOut();
 
-    expect(store()).toMatchObject({ status: 'signedOut', me: null, pendingEmail: '' });
+    expect(store()).toMatchObject({ status: 'signedOut', me: null });
   });
 });
 
@@ -211,15 +179,5 @@ describe('toggleSetting', () => {
       notifs: DEFAULT_SETTINGS.notifs,
       publicProfile: DEFAULT_SETTINGS.publicProfile,
     });
-  });
-});
-
-describe('requestPasswordReset', () => {
-  it('accepts a cal poly email', async () => {
-    expect(await store().requestPasswordReset(EMAIL)).toBeNull();
-  });
-
-  it('reports a rejected email', async () => {
-    expect(await store().requestPasswordReset('hailey@gmail.com')).toMatch(/@calpoly\.edu/);
   });
 });

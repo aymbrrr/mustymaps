@@ -125,7 +125,6 @@ export function SettingsScreen({ navigation }: Props) {
       title: 'account',
       rows: [
         { kind: 'nav', label: 'email', value: email, onPress: () => toast('verified school email') },
-        { kind: 'nav', label: 'change password', onPress: () => toast('reset link sent') },
         { kind: 'nav', label: 'sign out', danger: true, onPress: () => void signOut() },
         { kind: 'nav', label: 'delete account', danger: true, onPress: () => setConfirmDelete(true) },
       ],

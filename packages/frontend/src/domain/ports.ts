@@ -53,14 +53,11 @@ export interface AuthGateway {
   /** Rejects with a message safe to show the user. */
   signIn(email: string, password: string): Promise<void>;
   /**
-   * Creates the account. Returns whether a verification code was sent — a
-   * project with email confirmation turned off signs the user straight in, and
-   * the code screen must be skipped rather than stranding them on it.
+   * Creates the account. The app has no way to deliver a verification code, so
+   * `needsVerification: true` means the project is misconfigured and sign-up
+   * cannot complete — the caller reports that rather than proceeding.
    */
   signUp(email: string, password: string): Promise<{ needsVerification: boolean }>;
-  verifyCode(email: string, code: string): Promise<void>;
-  resendCode(email: string): Promise<void>;
-  requestPasswordReset(email: string): Promise<void>;
   signOut(): Promise<void>;
   deleteAccount(): Promise<void>;
 }
