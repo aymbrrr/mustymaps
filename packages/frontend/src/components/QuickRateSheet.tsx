@@ -45,7 +45,11 @@ export function QuickRateSheet({ visible, spot, onDismiss, onWriteFullReview }: 
 
   const post = async () => {
     if (!canPost) return;
-    await submitQuickRate({ spotId: spot.id, stars: stars || null, busyLevel });
+    const failure = await submitQuickRate({ spotId: spot.id, stars: stars || null, busyLevel });
+    if (failure) {
+      toast(failure);
+      return;
+    }
     onDismiss();
     toast('logged. you’re a real one.');
   };

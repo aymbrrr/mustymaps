@@ -8,6 +8,8 @@ import { create } from 'zustand';
 import { backend } from '../data/backend';
 import { BusyLevel } from '../domain/busyness';
 import { MyRating, QuickRateDraft, RatingDraft } from '../domain/models';
+import { attempt } from './attempt';
+import { useSpotStore } from './spotStore';
 
 function emptyDraft(spotId: string): RatingDraft {
   return { spotId, stars: 0, subScores: {}, busyLevel: null, tags: [], text: '' };
@@ -24,8 +26,9 @@ interface RatingState {
   setBusyLevel: (level: BusyLevel) => void;
   toggleTag: (tag: string) => void;
   setText: (text: string) => void;
-  submitDraft: () => Promise<void>;
-  submitQuickRate: (draft: QuickRateDraft) => Promise<void>;
+  /** Both submits resolve to a message to show on failure, or null on success. */
+  submitDraft: () => Promise<string | null>;
+  submitQuickRate: (draft: QuickRateDraft) => Promise<string | null>;
 }
 
 export const useRatingStore = create<RatingState>((set, get) => ({
@@ -55,14 +58,21 @@ export const useRatingStore = create<RatingState>((set, get) => ({
 
   setText: (text) => set((state) => ({ draft: { ...state.draft, text } })),
 
+  // Reloading the catalogue is what makes a new rating show up: the feed, map
+  // and spot cards all read from it and it is otherwise loaded once per session.
+  // The write is an upsert keyed on (profile, spot), so retrying is harmless.
   submitDraft: async () => {
     const { draft } = get();
-    await backend().reviews.submitRating(draft);
-    set({ draft: emptyDraft(draft.spotId) });
-    await get().loadMyRatings();
+    return attempt(async () => {
+      await backend().reviews.submitRating(draft);
+      await Promise.all([get().loadMyRatings(), useSpotStore.getState().load()]);
+      set({ draft: emptyDraft(draft.spotId) });
+    });
   },
 
-  submitQuickRate: async (draft) => {
-    await backend().reviews.submitQuickRate(draft);
-  },
+  submitQuickRate: (draft) =>
+    attempt(async () => {
+      await backend().reviews.submitQuickRate(draft);
+      await useSpotStore.getState().load();
+    }),
 }));

@@ -51,7 +51,11 @@ export function RateScreen({ navigation, route }: Props) {
 
   const post = async () => {
     if (!draft.stars) return;
-    await submitDraft();
+    const failure = await submitDraft();
+    if (failure) {
+      toast(failure);
+      return;
+    }
     navigation.goBack();
     toast('posted. thanks for the intel.');
   };
