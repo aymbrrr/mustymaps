@@ -11,7 +11,8 @@
       "supportsTablet": true,
       "bundleIdentifier": "edu.calpoly.mustymaps",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Musty's Map uses your location to show where you are on campus. Your location is never stored."
+        "NSLocationWhenInUseUsageDescription": "Musty's Map uses your location to show where you are on campus. Your location is never stored.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -23,7 +24,9 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "web": {
