@@ -11,6 +11,9 @@ node_modules/
 dist/
 web-build/
 
+# Test coverage
+coverage/
+
 # Supabase CLI local state
 supabase/.temp/
 supabase/.branches/

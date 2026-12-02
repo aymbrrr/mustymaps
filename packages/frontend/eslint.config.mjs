@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default [
-  { ignores: ["dist", "node_modules", ".expo"] },
+  { ignores: ["dist", "node_modules", ".expo", "coverage"] },
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
     languageOptions: {
