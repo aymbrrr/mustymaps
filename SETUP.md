@@ -189,26 +189,27 @@ Builds run on EAS (Expo's cloud), so you do not need a local Xcode that can
 compile the project. Config lives in `packages/frontend/eas.json`. Run
 everything below from `packages/frontend`.
 
-### One-time setup
+### Already done — do not repeat
+
+The EAS project is **`@closetu/mustymaps`**, pinned by `owner` and
+`extra.eas.projectId` in `app.json`. Don't run `eas init` again; it would create
+a second project under your own account and builds would diverge.
+
+`EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` are already set
+on that project for both the `production` and `preview` environments, so they
+apply to everyone's builds. This matters because EAS builds from **git** and
+`.env.local` is gitignored, so it is never uploaded — without these,
+`src/lib/supabase.ts` throws on launch in a built app. Check them with:
 
 ```bash
-npx eas-cli login                 # Expo account
-npx eas-cli init                  # creates the EAS project, writes extra.eas.projectId
+npx eas-cli env:list --environment production
 ```
 
-EAS builds from **git**, and `.env.local` is gitignored — so it is not uploaded.
-The Supabase values must be stored in EAS or the app will throw on launch
-(`src/lib/supabase.ts` fails loudly on an empty URL or key). Set them once per
-environment:
+They hold the public anon key, which is designed to ship inside the client and
+is guarded by RLS. **Never** upload a service-role key.
 
-```bash
-npx eas-cli env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL      --value "<url>"  --visibility plaintext
-npx eas-cli env:create --environment production --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<key>"  --visibility plaintext
-```
-
-Repeat with `--environment preview` for internal builds. Take the values from
-your own `.env.local`. They are the public anon key, not the service role key —
-never upload a service-role key.
+All you need yourself is `npx eas-cli login` with access to the `closetu`
+account.
 
 ### Build and submit
 
