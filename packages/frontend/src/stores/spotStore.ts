@@ -6,7 +6,7 @@
  */
 import { create } from 'zustand';
 import { backend } from '../data/backend';
-import { busyLevelFor } from '../domain/busyness';
+import { busyLevelFor, occupancyAt } from '../domain/busyness';
 import { Review, Spot } from '../domain/models';
 
 /** Map filter chips: all / eat / study / quiet rn / 4.2+. */
@@ -44,18 +44,23 @@ export const useSpotStore = create<SpotState>((set) => ({
 
   load: async () => {
     set({ isLoading: true });
-    const spots = await backend().spots.listSpots();
-    const comments = await Promise.all(spots.map((spot) => backend().reviews.topForSpot(spot.id)));
-    const topComments: Record<string, Review | null> = {};
-    spots.forEach((spot, index) => {
-      topComments[spot.id] = comments[index];
-    });
-    set((state) => ({
-      spots,
-      topComments,
-      isLoading: false,
-      lastSpotId: state.lastSpotId ?? spots[0]?.id ?? null,
-    }));
+    try {
+      const spots = await backend().spots.listSpots();
+      const comments = await Promise.all(spots.map((spot) => backend().reviews.topForSpot(spot.id)));
+      const topComments: Record<string, Review | null> = {};
+      spots.forEach((spot, index) => {
+        topComments[spot.id] = comments[index];
+      });
+      set((state) => ({
+        spots,
+        topComments,
+        lastSpotId: state.lastSpotId ?? spots[0]?.id ?? null,
+      }));
+    } finally {
+      // Spots come over the network now, so a failure must not strand the UI
+      // in a permanent loading state. The caller surfaces the error.
+      set({ isLoading: false });
+    }
   },
 
   select: (spotId) => set({ selectedSpotId: spotId, lastSpotId: spotId }),
@@ -70,8 +75,12 @@ export function matchesFilter(spot: Spot, filter: SpotFilter, nowIndex: number):
   switch (filter) {
     case 'all':
       return true;
-    case 'quiet':
-      return busyLevelFor(spot.hourlyBusy[nowIndex]) <= 1;
+    case 'quiet': {
+      const occupancy = occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex);
+      // A spot nobody has reported is not known to be quiet, so it fails the
+      // filter rather than padding it out with every unreported spot.
+      return occupancy !== null && busyLevelFor(occupancy) <= 1;
+    }
     case 'top':
       return spot.rating >= 4.2;
     default:

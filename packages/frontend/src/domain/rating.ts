@@ -39,11 +39,28 @@ export function initialsOf(name: string): string {
     .toUpperCase();
 }
 
-/** Sub-line under the busyness headline on the location detail card. */
-export function busynessDetailSub(type: SpotType, occupancy: number, isNow: boolean): string {
+/**
+ * Sub-line under the busyness headline on the location detail card.
+ *
+ * `occupancy` is null when the hour has no check-ins — there is no wait time or
+ * seat count to estimate, so say so instead of extrapolating from zero.
+ */
+export function busynessDetailSub(
+  type: SpotType,
+  occupancy: number | null,
+  isNow: boolean,
+  samples: number
+): string {
+  if (occupancy === null) {
+    return isNow ? 'be the first to check in' : 'nobody has checked in this hour';
+  }
+
   const lead =
     type === 'food'
       ? `~${Math.max(1, Math.round(occupancy * 0.16))} min wait`
       : `~${Math.max(5, 100 - occupancy)}% of seats open`;
-  return lead + (isNow ? ' · from 38 check-ins this hour' : ' · tap a bar to peek');
+  const tail = isNow
+    ? ` · from ${samples} ${samples === 1 ? 'check-in' : 'check-ins'} this hour`
+    : ' · tap a bar to peek';
+  return lead + tail;
 }

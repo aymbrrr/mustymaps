@@ -11,7 +11,15 @@
  */
 import { Me, Spot } from '../domain/models';
 
-export const SEED_SPOTS: Spot[] = [
+/**
+ * Sample check-in counts, derived from each curve so the fixtures do not carry
+ * 17 hand-written numbers per spot. Real counts come from the check_ins table.
+ */
+function sampleCounts(curve: number[]): number[] {
+  return curve.map((occupancy) => Math.max(1, Math.round(occupancy / 6)));
+}
+
+const SEED_SPOT_CURVES: Omit<Spot, 'hourlySamples'>[] = [
   {
     id: 'klib',
     name: 'kennedy library',
@@ -132,6 +140,11 @@ export const SEED_SPOTS: Spot[] = [
     photos: [],
   },
 ];
+
+export const SEED_SPOTS: Spot[] = SEED_SPOT_CURVES.map((spot) => ({
+  ...spot,
+  hourlySamples: sampleCounts(spot.hourlyBusy),
+}));
 
 export interface SeedReview {
   authorId: string;

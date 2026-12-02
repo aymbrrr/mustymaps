@@ -33,12 +33,34 @@ export function busyLevelName(occupancy: number): string {
   return BUSY_LEVELS[busyLevelFor(occupancy)];
 }
 
+/**
+ * Shown instead of "{level} rn" when an hour has no check-ins. Needed because
+ * occupancy 0 means "dead" — that a spot is empty is a claim, and it cannot be
+ * made from an absence of reports.
+ */
+export const UNKNOWN_BUSY_LABEL = 'no reports yet';
+
+/** Muted grey for an unknown reading, distinct from "dead"'s own grey. */
+export const UNKNOWN_BUSY_COLOR = colors.sealGrey;
+
+/**
+ * Occupancy for one hour of a curve, or null when nobody reported that hour.
+ * Takes the raw arrays rather than a Spot so this module stays independent of
+ * models.ts, which imports from here.
+ */
+export function occupancyAt(curve: number[], samples: number[], hourIndex: number): number | null {
+  if ((samples[hourIndex] ?? 0) <= 0) return null;
+  return curve[hourIndex] ?? 0;
+}
+
 /** The copy used on live pills everywhere: "lively rn". */
-export function busyLiveLabel(occupancy: number): string {
+export function busyLiveLabel(occupancy: number | null): string {
+  if (occupancy === null) return UNKNOWN_BUSY_LABEL;
   return `${busyLevelName(occupancy)} rn`;
 }
 
-export function busyColor(occupancy: number): string {
+export function busyColor(occupancy: number | null): string {
+  if (occupancy === null) return UNKNOWN_BUSY_COLOR;
   return BUSY_LEVEL_COLORS[busyLevelFor(occupancy)];
 }
 

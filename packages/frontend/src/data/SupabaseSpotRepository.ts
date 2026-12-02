@@ -1,0 +1,36 @@
+/**
+ * Spots, read from the `spot_cards` view.
+ *
+ * The view already composes locations with the rating, live-status and hourly
+ * aggregates and filters out rows with no spot_type (the recreation entries),
+ * so this is a plain select — see supabase/migrations/008_spot_cards_view.sql.
+ */
+import { supabase } from '../lib/supabase';
+import { Spot } from '../domain/models';
+import { SpotRepository } from '../domain/ports';
+import { SpotCardRow, toSpot } from './mappers';
+
+/** Supabase phrases errors for developers; the app speaks lowercase. */
+function failed(action: string, detail: string): Error {
+  return new Error(`couldn't ${action} right now. ${detail}`);
+}
+
+export class SupabaseSpotRepository implements SpotRepository {
+  async listSpots(): Promise<Spot[]> {
+    const { data, error } = await supabase.from('spot_cards').select('*').order('name');
+
+    if (error) throw failed('load spots', error.message);
+    return (data as SpotCardRow[]).map(toSpot);
+  }
+
+  async getSpot(spotId: string): Promise<Spot | null> {
+    const { data, error } = await supabase
+      .from('spot_cards')
+      .select('*')
+      .eq('id', spotId)
+      .maybeSingle();
+
+    if (error) throw failed('load that spot', error.message);
+    return data ? toSpot(data as SpotCardRow) : null;
+  }
+}

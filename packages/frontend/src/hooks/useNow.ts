@@ -4,7 +4,7 @@ import { clockLabel, hourIndexFor } from '../domain/busyness';
 const TICK_MS = 30_000;
 
 /**
- * Wall-clock time for the "rn is 2:14 pm" labels and the current-hour bar on
+ * Wall-clock time for the "2:14 pm" labels and the current-hour bar on
  * every busyness chart. Ticks on a timer rather than per render so the whole app
  * agrees on what "now" means.
  */

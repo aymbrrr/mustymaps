@@ -13,7 +13,7 @@ import { GrabHandle, rowDivider, SectionLabel } from '../../components/ui/Layout
 import { CategoryTile, Dot, MapChip, OutlineLivePill, TypeChip } from '../../components/ui/Pills';
 import { StarNumber } from '../../components/ui/Stars';
 import { Text } from '../../components/ui/Text';
-import { busyColor, busyLiveLabel } from '../../domain/busyness';
+import { busyColor, busyLiveLabel, occupancyAt } from '../../domain/busyness';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { useNow } from '../../hooks/useNow';
 import { TabScreenProps } from '../../navigation/types';
@@ -110,7 +110,7 @@ export function MapScreen({ navigation }: TabScreenProps<'Map'>) {
           <View style={styles.headerText}>
             <Text style={styles.headerTitle}>musty&apos;s map</Text>
             <Text style={styles.headerSub}>
-              {visible.length} spots · rn is {nowLabel}
+              {visible.length} spots · {nowLabel}
             </Text>
           </View>
           <CircleButton
@@ -156,7 +156,9 @@ export function MapScreen({ navigation }: TabScreenProps<'Map'>) {
 
           <View style={styles.expandedTopRow}>
             <TypeChip type={selected.type} />
-            <OutlineLivePill occupancy={selected.hourlyBusy[nowIndex]} />
+            <OutlineLivePill
+              occupancy={occupancyAt(selected.hourlyBusy, selected.hourlySamples, nowIndex)}
+            />
             <View style={styles.spacer} />
             <CircleButton
               size={34}
@@ -217,7 +219,7 @@ export function MapScreen({ navigation }: TabScreenProps<'Map'>) {
             <SectionLabel label="what's good rn" caption="top rated nearby" />
           </View>
           {nearby.map((spot, index) => {
-            const occupancy = spot.hourlyBusy[nowIndex];
+            const occupancy = occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex);
             return (
               <PressableCard
                 key={spot.id}

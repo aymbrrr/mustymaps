@@ -9,7 +9,7 @@ import { CategoryTile, Chip, Dot, LivePill } from '../../components/ui/Pills';
 import { StarNumber } from '../../components/ui/Stars';
 import { SpotPhoto } from '../../components/ui/SpotPhoto';
 import { Text } from '../../components/ui/Text';
-import { busyColor, busyLiveLabel } from '../../domain/busyness';
+import { busyColor, busyLiveLabel, occupancyAt } from '../../domain/busyness';
 import { Spot } from '../../domain/models';
 import { useNow } from '../../hooks/useNow';
 import { TabScreenProps } from '../../navigation/types';
@@ -17,6 +17,18 @@ import { TypeFilter, useSpotStore } from '../../stores/spotStore';
 import { colors, fonts, radius, spacing, type } from '../../theme/tokens';
 
 const TRENDING_COUNT = 4;
+
+/**
+ * " · 37 check-ins this hr", or nothing at all when the hour has none. The
+ * live pill above already says "no reports yet"; repeating it as "0 check-ins"
+ * is noise, and the number used to be invented from the occupancy reading.
+ */
+function checkInSuffix(spot: Spot, nowIndex: number): string {
+  const checkIns = spot.hourlySamples[nowIndex] ?? 0;
+  if (checkIns === 0) return '';
+  return ` · ${checkIns} check-${checkIns === 1 ? 'in' : 'ins'} this hr`;
+}
+
 const FEED_FILTERS: { label: string; value: TypeFilter }[] = [
   { label: 'all', value: 'all' },
   { label: 'eat', value: 'food' },
@@ -82,7 +94,7 @@ export function FeedScreen({ navigation }: TabScreenProps<'Feed'>) {
           <PressableCard key={spot.id} onPress={() => openSpot(spot)} style={styles.trendingCard}>
             <SpotPhoto uri={spot.photos[0]} stripe={10} label="[ photo ]" style={styles.trendingPhoto}>
               <View style={styles.trendingLive}>
-                <LivePill occupancy={spot.hourlyBusy[nowIndex]} />
+                <LivePill occupancy={occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex)} />
               </View>
               <View style={styles.rankPill}>
                 <Text style={styles.rankLabel}>#{index + 1}</Text>
@@ -95,7 +107,7 @@ export function FeedScreen({ navigation }: TabScreenProps<'Feed'>) {
                 size={13}
                 family={fonts.regular}
                 color={colors.sealGrey}
-                suffix={` · ${Math.round(spot.hourlyBusy[nowIndex] * 0.45)} check-ins this hr`}
+                suffix={checkInSuffix(spot, nowIndex)}
               />
             </View>
           </PressableCard>
@@ -118,7 +130,7 @@ export function FeedScreen({ navigation }: TabScreenProps<'Feed'>) {
 
       <View style={styles.list}>
         {listed.map((spot) => {
-          const occupancy = spot.hourlyBusy[nowIndex];
+          const occupancy = occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex);
           const topComment = topComments[spot.id];
           return (
             <PressableCard key={spot.id} onPress={() => openSpot(spot)} style={styles.spotCard}>
@@ -145,7 +157,10 @@ export function FeedScreen({ navigation }: TabScreenProps<'Feed'>) {
                 </View>
                 <View style={styles.busyTrack}>
                   <View
-                    style={[styles.busyFill, { width: `${occupancy}%`, backgroundColor: busyColor(occupancy) }]}
+                    style={[
+                      styles.busyFill,
+                      { width: `${occupancy ?? 0}%`, backgroundColor: busyColor(occupancy) },
+                    ]}
                   />
                 </View>
               </View>

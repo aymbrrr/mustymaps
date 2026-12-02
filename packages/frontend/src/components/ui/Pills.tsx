@@ -134,7 +134,14 @@ export function ScorePill({ score, size = 13 }: { score: number | string; size?:
 }
 
 /** Dark "lively rn" status pill. */
-export function LivePill({ occupancy, large = false }: { occupancy: number; large?: boolean }) {
+export function LivePill({
+  occupancy,
+  large = false,
+}: {
+  /** Null when the hour has no check-ins — renders "no reports yet". */
+  occupancy: number | null;
+  large?: boolean;
+}) {
   return (
     <View style={[styles.livePill, large ? styles.livePillLarge : null]}>
       <Dot size={large ? 8 : 7} color={busyColor(occupancy)} />
@@ -146,7 +153,7 @@ export function LivePill({ occupancy, large = false }: { occupancy: number; larg
 }
 
 /** Light variant of the status pill, for the map's expanded spot bar. */
-export function OutlineLivePill({ occupancy }: { occupancy: number }) {
+export function OutlineLivePill({ occupancy }: { occupancy: number | null }) {
   return (
     <View style={styles.outlineLivePill}>
       <Dot size={7} color={busyColor(occupancy)} />

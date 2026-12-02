@@ -31,6 +31,12 @@ export interface Spot {
   subScores: [number, number, number, number];
   /** Occupancy 0-100 for each of the 17 hours from 7am. */
   hourlyBusy: number[];
+  /**
+   * Check-ins behind each hour of `hourlyBusy`. Zero means nobody reported,
+   * which is NOT the same as empty — occupancy 0 maps to "dead" in
+   * busyLevelFor(), so consult this before telling anyone a spot is quiet.
+   */
+  hourlySamples: number[];
   photos: string[];
 }
 

@@ -13,7 +13,13 @@ import { StarRow } from '../../components/ui/Stars';
 import { SpotPhoto } from '../../components/ui/SpotPhoto';
 import { Text } from '../../components/ui/Text';
 import { backend } from '../../data/backend';
-import { busyLevelName, CHART_FIRST_HOUR, hourLabel } from '../../domain/busyness';
+import {
+  busyLevelName,
+  CHART_FIRST_HOUR,
+  hourLabel,
+  occupancyAt,
+  UNKNOWN_BUSY_LABEL,
+} from '../../domain/busyness';
 import {
   busynessDetailSub,
   curveForDay,
@@ -52,11 +58,16 @@ export function LocationDetailScreen({ navigation, route }: Props) {
   if (!spot) return <View style={styles.screen} />;
 
   const curve = curveForDay(spot.hourlyBusy, dayIndex);
-  const occupancyAtHour = curve[hourIndex];
+  // Samples are not weekday-scaled, so they index the raw hour.
+  const occupancyAtHour = occupancyAt(curve, spot.hourlySamples, hourIndex);
+  const samplesAtHour = spot.hourlySamples[hourIndex] ?? 0;
   const isNow = dayIndex === 0 && hourIndex === nowIndex;
-  const busyTitle = isNow
-    ? `${busyLevelName(occupancyAtHour)} right now`
-    : `usually ${busyLevelName(occupancyAtHour)} ${DAY_LABELS[dayIndex]} at ${hourLabel(CHART_FIRST_HOUR + hourIndex)}`;
+  const busyTitle =
+    occupancyAtHour === null
+      ? UNKNOWN_BUSY_LABEL
+      : isNow
+        ? `${busyLevelName(occupancyAtHour)} right now`
+        : `usually ${busyLevelName(occupancyAtHour)} ${DAY_LABELS[dayIndex]} at ${hourLabel(CHART_FIRST_HOUR + hourIndex)}`;
 
   return (
     <View style={styles.screen}>
@@ -107,7 +118,10 @@ export function LocationDetailScreen({ navigation, route }: Props) {
                 <StarRow value={Math.round(spot.rating)} size={11} />
                 <Text style={styles.ratingCount}>{spot.ratingCount} ratings</Text>
               </View>
-              <LivePill occupancy={spot.hourlyBusy[nowIndex]} large />
+              <LivePill
+                occupancy={occupancyAt(spot.hourlyBusy, spot.hourlySamples, nowIndex)}
+                large
+              />
             </View>
           </View>
 
@@ -141,7 +155,9 @@ export function LocationDetailScreen({ navigation, route }: Props) {
             <Card style={styles.busyCard}>
               <View style={styles.busyHeading}>
                 <Text style={styles.busyTitle}>{busyTitle}</Text>
-                <Text style={styles.busySub}>{busynessDetailSub(spot.type, occupancyAtHour, isNow)}</Text>
+                <Text style={styles.busySub}>
+                  {busynessDetailSub(spot.type, occupancyAtHour, isNow, samplesAtHour)}
+                </Text>
               </View>
               <HourlyChart
                 curve={curve}

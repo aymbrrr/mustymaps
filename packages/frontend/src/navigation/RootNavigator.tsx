@@ -8,6 +8,7 @@ import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator, NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { useToast } from '../components/ToastHost';
 import { colors } from '../theme/tokens';
 
 import { IntroScreen } from '../screens/auth/IntroScreen';
@@ -42,6 +43,7 @@ const Tab = createBottomTabNavigator<TabParamList>();
 
 function TabNavigator() {
   const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const toast = useToast();
   const loadSpots = useSpotStore((state) => state.load);
   const selectedSpotId = useSpotStore((state) => state.selectedSpotId);
   const lastSpotId = useSpotStore((state) => state.lastSpotId);
@@ -49,8 +51,8 @@ function TabNavigator() {
 
   // Every tab reads from the spot catalogue, so load it once here.
   useEffect(() => {
-    void loadSpots();
-  }, [loadSpots]);
+    loadSpots().catch((error: Error) => toast(error.message));
+  }, [loadSpots, toast]);
 
   // The FAB preselects whatever spot you were just looking at.
   const openRate = () => {
