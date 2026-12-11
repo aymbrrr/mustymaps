@@ -6,7 +6,7 @@ Musty’s Map helps Cal Poly students check crowd levels and estimated wait time
 
 - [Development setup instructions](./SETUP.md)
 - [Software requirements](./SRS.txt)
-- [Interactive HTML prototype and design handoff](./design/design_handoff_mustys_map/README.md)
+- [Interactive HTML prototype and design handoff](./design/design_handoff_mustys_map/README.md) (last updated in GitHub: Oct. 14, 2026)
 
 ## TE6: Adding Access Control
 
