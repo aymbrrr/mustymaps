@@ -1,5 +1,13 @@
 # Musty Maps
 
+Musty’s Map helps Cal Poly students check crowd levels and estimated wait times at dining and study spots. Students can also share campus updates, including leftover food.
+
+## Project resources
+
+- [Development setup instructions](./SETUP.md)
+- [Software requirements](./SRS.txt)
+- [Interactive HTML prototype and design handoff](./design/design_handoff_mustys_map/README.md)
+
 ## TE6: Adding Access Control
 
 Musty Maps uses Supabase Auth for authentication and Supabase/PostgreSQL for the backend and database. Supabase handles account creation, password authentication, session management, and access tokens.
